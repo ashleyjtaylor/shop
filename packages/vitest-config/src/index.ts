@@ -1,6 +1,4 @@
-import { configDefaults, defineConfig } from "vitest/config";
-
-const SERVICE_TESTS = "src/**/*.service.test.ts";
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
@@ -20,14 +18,13 @@ export default defineConfig({
         test: {
           name: "unit",
           include: ["src/**/*.test.ts"],
-          exclude: [...configDefaults.exclude, SERVICE_TESTS],
         },
       },
       {
         extends: true,
         test: {
           name: "service",
-          include: [SERVICE_TESTS],
+          include: ["tests/**/*.test.ts"],
           // Starting containers is slow.
           testTimeout: 30_000,
           hookTimeout: 120_000,

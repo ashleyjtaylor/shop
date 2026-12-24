@@ -2,10 +2,10 @@
 
 Shared Vitest settings. See ADR 0016 for what each kind of test covers.
 
-| Kind | File name | Command |
+| Kind | Where | Command |
 |---|---|---|
-| Unit | `src/**/*.test.ts` | `pnpm test` |
-| Service (real databases and queues) | `src/**/*.service.test.ts` | `pnpm test:service` |
+| Unit | Next to the code: `src/saga.ts` and `src/saga.test.ts` | `pnpm test` |
+| Service (real databases and queues) | In `tests/`, for example `tests/checkout.test.ts` | `pnpm test:service` |
 
 Unit tests print a coverage report and write a browsable one to `coverage/`. There is no minimum.
 
@@ -32,6 +32,6 @@ export { default } from "@shop/vitest-config";
 }
 ```
 
-Leave out `test:service` if the project has no service tests.
+If the project has service tests, add `tests` to `include` in its `tsconfig.json`. If not, leave out `test:service`.
 
 To re-run tests as you edit, run `pnpm exec vitest --project unit` in the project's folder.
