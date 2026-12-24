@@ -211,6 +211,17 @@ epics:
           - "`pnpm dev` starts Compose, `local-bus` and all apps in watch mode, and can be filtered to one app"
           - "The root README covers clone, `check:env`, `bootstrap` and `dev`, and has been followed from a fresh clone"
 
+      - key: E0-16
+        title: "Add a skill to check work against its ticket and ADRs"
+        labels: [tooling]
+        size: S
+        depends_on: []
+        acceptance:
+          - "`/check-ticket` finds the ticket from the branch name, and also accepts a ticket number"
+          - "It checks committed, uncommitted and new files against the acceptance criteria, related ADRs, tests and Definition of Done"
+          - "It reports what to fix with evidence, and says when something can't be verified"
+          - "It runs only when asked, and doesn't change code, tickets or pull requests"
+
   - key: E1
     title: "AWS platform"
     labels: [infra]
