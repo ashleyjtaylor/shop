@@ -39,6 +39,7 @@ Format: `<type>[(scope)][!]: SHOP-<issue>: <description>`, for example `feat: SH
 - **Internal packages are source-only** ([0003](0003-monorepo-apps-vs-packages.md)): no build step, no project references.
 - **Apps are bundled** into a single file with tsdown/esbuild for their Docker images ([0004](0004-compute-ecs-fargate.md)).
 - **Turborepo** caches typecheck, test and bundle tasks per app. Linting runs once for the whole repo, because Biome is fast enough not to need caching.
+  - The `transit` task in `turbo.json` runs nothing. Internal packages have no build step, so it is what makes a change in a package invalidate the cached results of every app that uses it.
 
 ### Scripts (`tools/scripts`, written in TypeScript)
 
