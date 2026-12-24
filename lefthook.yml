@@ -16,6 +16,5 @@ commit-msg:
 pre-push:
   jobs:
     - name: branch name
-      script: check-branch.sh
-      runner: sh
+      run: node tools/scripts/src/check-branch.ts
       use_stdin: true

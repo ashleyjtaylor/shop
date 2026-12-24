@@ -1,0 +1,4 @@
+{
+  "extends": "@shop/tsconfig/node.json",
+  "include": ["src", "vitest.config.ts"]
+}

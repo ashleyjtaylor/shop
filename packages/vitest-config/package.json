@@ -1,0 +1,17 @@
+{
+  "name": "@shop/vitest-config",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@vitest/coverage-v8": "catalog:",
+    "vitest": "catalog:"
+  },
+  "devDependencies": {
+    "@shop/tsconfig": "workspace:*",
+    "@types/node": "catalog:"
+  }
+}

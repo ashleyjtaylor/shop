@@ -8,6 +8,10 @@
       "dependsOn": ["transit"]
     },
     "test": {
+      "dependsOn": ["transit"],
+      "outputs": ["coverage/**"]
+    },
+    "test:service": {
       "dependsOn": ["transit"]
     },
     "bundle": {

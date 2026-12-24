@@ -12,6 +12,7 @@
     "lint": "biome check",
     "prepare": "lefthook install",
     "test": "turbo run test",
+    "test:service": "turbo run test:service",
     "typecheck": "turbo run typecheck"
   },
   "devDependencies": {
