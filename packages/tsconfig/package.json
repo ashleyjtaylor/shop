@@ -1,0 +1,5 @@
+{
+  "name": "@shop/tsconfig",
+  "private": true,
+  "type": "module"
+}
