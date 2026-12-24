@@ -1,5 +1,5 @@
 // <type>[(scope)][!]: SHOP-<issue>: <description> (ADR 0015)
-const HEADER = /^[a-z]+(\([^()]+\))?!?: SHOP-[1-9]\d*: \S/;
+const HEADER = /^[a-z]+(\([^()]+\))?!?: SHOP-[1-9]\d*: \S/
 
 export default {
   extends: ['@commitlint/config-conventional'],
@@ -21,4 +21,4 @@ export default {
     'body-max-line-length': [0],
     'footer-max-line-length': [0],
   },
-};
+}

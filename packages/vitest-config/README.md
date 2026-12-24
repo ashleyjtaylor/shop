@@ -16,7 +16,7 @@ Unit test names start with "should": `it('should reject an expired reservation')
 `vitest.config.ts`:
 
 ```ts
-export { default } from '@shop/vitest-config';
+export { default } from '@shop/vitest-config'
 ```
 
 `package.json`:
