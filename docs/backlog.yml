@@ -85,6 +85,7 @@ epics:
           - "lefthook runs Biome on staged files and a quick typecheck of affected projects"
           - "A `commit-msg` hook runs commitlint and rejects messages that don't match `<type>[(scope)][!]: SHOP-<issue>: <description>`"
           - "`feat: SHOP-1746: initial auth setup` passes; the same message without the type or ticket number fails"
+          - "A `pre-push` hook rejects branches not named `feature/SHOP-<issue>` or `fix/SHOP-<issue>`, and any direct push to `main`"
 
       - key: E0-04
         title: "Add shared Vitest config"
@@ -221,6 +222,15 @@ epics:
           - "It checks committed, uncommitted and new files against the acceptance criteria, related ADRs, tests and Definition of Done"
           - "It reports what to fix with evidence, and says when something can't be verified"
           - "It runs only when asked, and doesn't change code, tickets or pull requests"
+
+      - key: E0-17
+        title: "Set the branch naming convention"
+        labels: [tooling]
+        size: S
+        depends_on: [E0-16]
+        acceptance:
+          - "ADR 0020 says branches are named `feature/SHOP-<issue>` or `fix/SHOP-<issue>`"
+          - "`/check-ticket` finds the ticket from those branch names"
 
   - key: E1
     title: "AWS platform"
