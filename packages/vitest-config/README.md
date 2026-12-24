@@ -9,12 +9,14 @@ Shared Vitest settings. See ADR 0016 for what each kind of test covers.
 
 Unit tests print a coverage report and write a browsable one to `coverage/`. There is no minimum.
 
+Unit test names start with "should": `it('should reject an expired reservation')`.
+
 ## Add it to a project
 
 `vitest.config.ts`:
 
 ```ts
-export { default } from "@shop/vitest-config";
+export { default } from '@shop/vitest-config';
 ```
 
 `package.json`:

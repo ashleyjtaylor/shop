@@ -38,7 +38,7 @@ Shared TypeScript settings. Every project extends one preset:
 
 ## Good to know
 
-- Relative imports include the extension: `import { add } from "./add.ts"`.
+- Relative imports include the extension: `import { add } from './add.ts'`.
 - Type-only imports use `import type`.
 - `enum`, `namespace` and constructor parameter properties are errors, so Node can run every file directly, without a build.
 - Reading an array item or an unknown key may give `undefined`, so check it first.

@@ -1,1 +1,1 @@
-export { default } from "@shop/vitest-config";
+export { default } from '@shop/vitest-config';

@@ -61,6 +61,7 @@ API-level tests confirm payments server-side with Stripe test payment methods. A
 ### Conventions
 
 - **Unit tests sit next to the code** (`src/saga.test.ts`). **Service tests go in the project's `tests/` folder**, because they cover the whole app rather than one file.
+- **Unit test names start with "should"**: `it('should reject an expired reservation')`.
 - **Isolation by unique IDs, not cleanup.** One container set per Vitest run; every test creates its own data with fresh IDs, which keeps tests safe to run in parallel.
 - **Test data factories live in each app.** `@shop/testing` holds only generic helpers.
 - **Coverage is reported, not enforced.**
