@@ -13,7 +13,7 @@ Every contributor (and CI) needs the same toolchain, a one-command path from clo
 
 | Concern | Decision |
 |---|---|
-| Node | **24 LTS**, ESM only. Pinned in `.nvmrc` and `engines.node`, and enforced by `engine-strict=true` in `.npmrc`. CI reads `.nvmrc` via `setup-node`. |
+| Node | **24 LTS**, ESM only. Pinned in `.nvmrc` and `engines.node`, and enforced by `engineStrict: true` in `pnpm-workspace.yaml`. CI reads `.nvmrc` via `setup-node`. |
 | pnpm | Pinned with `packageManager` in the root `package.json`. CI installs it with `pnpm/action-setup`. |
 | CLIs (AWS, Stripe, gh) | Installed via Homebrew. Not pinned; `pnpm check:env` checks minimum versions. |
 | TypeScript | Strict, `module: nodenext`. Presets come from `@shop/tsconfig` (`base`, `node`, `react`, `cdk`). |

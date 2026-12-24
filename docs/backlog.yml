@@ -60,7 +60,7 @@ epics:
         depends_on: []
         acceptance:
           - "Workspace covers `apps/*`, `apps/*/infra`, `packages/*`, `tools/*` and `infra`"
-          - "Node 24 is pinned in `.nvmrc` and `engines.node`, and enforced by `engine-strict=true`"
+          - "Node 24 is pinned in `.nvmrc` and `engines.node`, and enforced by `engineStrict: true` in `pnpm-workspace.yaml`"
           - "pnpm is pinned with `packageManager`, and shared dependency versions use a pnpm catalog"
           - "Turborepo has cached lint, typecheck, test and bundle tasks"
           - "`.gitignore` covers `.env`, build output, `cdk.out` and the Turborepo cache"

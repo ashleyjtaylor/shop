@@ -1,0 +1,21 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "tasks": {
+    // Internal packages export TypeScript source and have no build step (ADR 0003).
+    // This makes a change in a package also invalidate the cache of everything that uses it.
+    "transit": {
+      "dependsOn": ["^transit"]
+    },
+    "lint": {},
+    "typecheck": {
+      "dependsOn": ["transit"]
+    },
+    "test": {
+      "dependsOn": ["transit"]
+    },
+    "bundle": {
+      "dependsOn": ["transit"],
+      "outputs": ["dist/**"]
+    }
+  }
+}

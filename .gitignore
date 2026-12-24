@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Build and test output
+dist/
+coverage/
+*.tsbuildinfo
+
+# CDK
+cdk.out/
+
+# Turborepo
+.turbo/
+
+# OS and logs
+.DS_Store
+*.log
