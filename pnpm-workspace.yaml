@@ -1,0 +1,15 @@
+packages:
+  - "apps/*"
+  - "apps/*/infra"
+  - "packages/*"
+  - "tools/*"
+  - "infra"
+
+# Refuse to install with a Node version outside `engines.node`.
+# pnpm ignores this setting in .npmrc.
+engineStrict: true
+
+# One version of each shared dependency for the whole workspace.
+# Packages refer to these as "catalog:".
+catalog:
+  turbo: 2.11.17
