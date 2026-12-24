@@ -16,7 +16,7 @@ This is a check, not a fix. Don't edit files, commit, push, comment, tick boxes 
 
 Use the first of these that gives a number:
 1. The argument (`15`, `#15` or `SHOP-15`).
-2. The branch name, which starts with the issue number (`15-workspace-setup`).
+2. The branch name, which is `feature/SHOP-<n>` or `fix/SHOP-<n>`.
 3. `SHOP-<n>` in the commits since `origin/main`.
 
 If none does, ask which ticket to check and stop. Say which ticket you used and how you found it.

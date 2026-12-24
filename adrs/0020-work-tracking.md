@@ -41,7 +41,7 @@ We need to plan and track the build in small, reviewable increments, next to the
 | Bug | Steps to reproduce, expected vs actual, trace/correlation ID |
 | Pull request | `Closes #…`, Definition of Done checklist |
 
-Branches are named `<issue>-<short-description>`. Commits and PR titles include the issue number as `SHOP-<issue>` ([0015](0015-tooling-and-bootstrap.md)).
+Branches are named `feature/SHOP-<issue>` or `fix/SHOP-<issue>`: `fix` for bugs, `feature` for everything else. Renovate keeps its own branch names. Commits and PR titles include the issue number as `SHOP-<issue>` ([0015](0015-tooling-and-bootstrap.md)).
 
 ### Definition of Done
 
