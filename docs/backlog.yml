@@ -1,0 +1,500 @@
+# Backlog as code (ADR 0020). Source of truth for labels, epics and tasks.
+#
+# - Epics become issues; tasks become sub-issues of their epic.
+# - `key` is the permanent ID the sync script matches on. Never reuse or renumber one.
+# - `type:epic` and `type:task` are added by the script; list only component labels here.
+# - `depends_on` holds epic keys on an epic, and task keys on a task.
+# - `size` is S, M or L. A task is roughly one PR, a day or less of work.
+# - `tests` lists the test layers from ADR 0016. Omitted means no automated tests.
+# - Tasks are detailed one or two epics ahead. An empty list means "not broken down yet".
+# - The Definition of Done (ADR 0020) applies to every task and isn't repeated here.
+
+version: 1
+
+labels:
+  - { name: "type:epic", color: "5319E7", description: "A single capability or component" }
+  - { name: "type:task", color: "1D76DB", description: "Roughly one PR of work" }
+  - { name: "type:bug", color: "D73A4A", description: "Something isn't working" }
+
+  - { name: "app:web", color: "0E8A16", description: "Storefront SPA" }
+  - { name: "app:api", color: "0E8A16", description: "Public API" }
+  - { name: "app:orders", color: "0E8A16", description: "Order lifecycle and saga" }
+  - { name: "app:inventory", color: "0E8A16", description: "Stock and reservations" }
+  - { name: "app:payments", color: "0E8A16", description: "Payments via Stripe" }
+  - { name: "app:catalog", color: "0E8A16", description: "Products and prices" }
+  - { name: "app:notifications", color: "0E8A16", description: "Customer emails" }
+
+  - { name: "pkg:contracts", color: "FBCA04", description: "Event and command schemas" }
+  - { name: "pkg:messaging", color: "FBCA04", description: "Publisher, consumer runtime, outbox" }
+  - { name: "pkg:auth", color: "FBCA04", description: "JWT verification and guards" }
+  - { name: "pkg:service-kit", color: "FBCA04", description: "Fastify service bootstrap" }
+  - { name: "pkg:env", color: "FBCA04", description: "Environment and secrets loading" }
+  - { name: "pkg:observability", color: "FBCA04", description: "Logging and tracing" }
+  - { name: "pkg:db", color: "FBCA04", description: "Drizzle client and migrations" }
+  - { name: "pkg:testing", color: "FBCA04", description: "Shared test helpers" }
+  - { name: "pkg:api-client", color: "FBCA04", description: "Generated client for the public API" }
+  - { name: "pkg:cdk-constructs", color: "FBCA04", description: "Shared CDK constructs" }
+  - { name: "pkg:tsconfig", color: "FBCA04", description: "TypeScript presets" }
+  - { name: "pkg:vitest-config", color: "FBCA04", description: "Shared Vitest config" }
+
+  - { name: "infra", color: "D4C5F9", description: "Shared AWS infrastructure and stacks" }
+  - { name: "tooling", color: "C5DEF5", description: "Local tooling, scripts and CI" }
+
+epics:
+  - key: E0
+    title: "Repo & tooling"
+    labels: [tooling]
+    depends_on: []
+    adrs: ["0003", "0015", "0016", "0017", "0020"]
+    goal: "Go from a fresh clone to a running local environment with a few commands, with every PR checked by CI."
+    exit_criteria:
+      - "The pnpm and Turborepo workspace is in place, with Biome and tsconfig presets"
+      - "`pnpm check:env`, `pnpm bootstrap` and `pnpm dev` work from a fresh clone"
+      - "Docker Compose and `local-bus` run locally"
+      - "CI runs on every PR and is required to merge"
+    tasks:
+      - key: E0-01
+        title: "Set up the pnpm and Turborepo workspace"
+        labels: [tooling]
+        size: S
+        depends_on: []
+        acceptance:
+          - "Workspace covers `apps/*`, `apps/*/infra`, `packages/*`, `tools/*` and `infra`"
+          - "Node 24 is pinned in `.nvmrc` and `engines.node`, and enforced by `engine-strict=true`"
+          - "pnpm is pinned with `packageManager`, and shared dependency versions use a pnpm catalog"
+          - "Turborepo has cached lint, typecheck, test and bundle tasks"
+          - "`.gitignore` covers `.env`, build output, `cdk.out` and the Turborepo cache"
+
+      - key: E0-02
+        title: "Add TypeScript presets"
+        labels: ["pkg:tsconfig"]
+        size: S
+        depends_on: [E0-01]
+        acceptance:
+          - "`@shop/tsconfig` provides `base`, `node`, `react` and `cdk` presets"
+          - "Presets are strict; Node presets use ESM with `module: nodenext`"
+          - "`pnpm typecheck` runs `tsc --noEmit` in every project"
+
+      - key: E0-03
+        title: "Add Biome and git hooks"
+        labels: [tooling]
+        size: S
+        depends_on: [E0-01]
+        acceptance:
+          - "Root `biome.json` handles linting and formatting, with `noFloatingPromises` enabled"
+          - "lefthook runs Biome on staged files and a quick typecheck of affected projects"
+          - "A `commit-msg` hook runs commitlint and rejects messages that don't match `<type>[(scope)][!]: SHOP-<issue>: <description>`"
+          - "`feat: SHOP-1746: initial auth setup` passes; the same message without the type or ticket number fails"
+
+      - key: E0-04
+        title: "Add shared Vitest config"
+        labels: ["pkg:vitest-config"]
+        size: S
+        depends_on: [E0-02]
+        acceptance:
+          - "`@shop/vitest-config` is used by at least one project with a passing test"
+          - "Unit and service tests can be run separately"
+          - "Coverage is reported, with no threshold"
+
+      - key: E0-05
+        title: "Sync the backlog to GitHub"
+        labels: [tooling]
+        size: M
+        depends_on: [E0-04]
+        tests: [unit]
+        acceptance:
+          - "A script in `tools/scripts` reads `docs/backlog.yml` and uses `gh` to create and update labels, epics and sub-issues"
+          - "Unknown labels, unknown dependencies and duplicate keys are rejected before anything is changed"
+          - "A dry run prints the planned changes"
+          - "Running it twice creates no duplicates, and it never closes or deletes an issue"
+
+      - key: E0-06
+        title: "Add issue and pull request templates"
+        labels: [tooling]
+        size: S
+        depends_on: []
+        acceptance:
+          - "`.github/` has Epic, Task and Bug issue templates with the contents listed in ADR 0020"
+          - "The pull request template has `Closes #` and the Definition of Done checklist"
+
+      - key: E0-07
+        title: "Run CI on every pull request"
+        labels: [tooling]
+        size: M
+        depends_on: [E0-02, E0-03, E0-04]
+        acceptance:
+          - "`ci.yml` runs Biome, typecheck and tests for affected projects only"
+          - "PR titles are checked with the same commitlint rules as commits, including the ticket number"
+          - "Renovate PRs are exempt from the ticket number only"
+          - "The Turborepo cache is stored in the GitHub Actions cache"
+          - "Workflow permissions start from `contents: read`, and third-party actions are pinned to commit SHAs"
+
+      - key: E0-08
+        title: "Protect the main branch"
+        labels: [tooling]
+        size: S
+        depends_on: [E0-07]
+        acceptance:
+          - "`main` requires a PR, passing status checks and linear history"
+          - "Squash is the only merge method, and it uses the PR title"
+
+      - key: E0-09
+        title: "Enforce dependency rules"
+        labels: [tooling]
+        size: S
+        depends_on: [E0-07]
+        acceptance:
+          - "CI fails if an app imports another app, or a package imports an app"
+          - "Each rule has been shown to fail on a deliberate violation"
+
+      - key: E0-10
+        title: "Automate dependency updates with Renovate"
+        labels: [tooling]
+        size: S
+        depends_on: [E0-07]
+        acceptance:
+          - "Renovate opens grouped PRs and updates the pnpm catalog"
+          - "Pinned GitHub Actions SHAs are kept up to date"
+
+      - key: E0-11
+        title: "Add the local Docker Compose environment"
+        labels: [tooling]
+        size: M
+        depends_on: [E0-01]
+        acceptance:
+          - "Compose runs `postgres:17`, `dynamodb-local` and ElasticMQ, each with a health check"
+          - "Postgres starts with a separate database and role for `orders`, `payments` and `catalog`"
+          - "Each role is refused access to the other databases"
+
+      - key: E0-12
+        title: "Define the subscriptions file format"
+        labels: [tooling]
+        size: S
+        depends_on: [E0-04]
+        tests: [unit]
+        acceptance:
+          - "A typed format for `src/subscriptions.ts` lists the events an app consumes and the commands it accepts"
+          - "Both `local-bus` and CDK code can load it without starting the app"
+          - "Where the shared type lives is decided and follows ADR 0003"
+
+      - key: E0-13
+        title: "Build local-bus"
+        labels: [tooling]
+        size: M
+        depends_on: [E0-11, E0-12]
+        tests: [unit, service]
+        acceptance:
+          - "The real AWS SDK EventBridge client can call `PutEvents` with only its `endpoint` changed"
+          - "Events reach every subscribed ElasticMQ queue in the envelope EventBridge uses, matched on `source` and `detail-type`"
+          - "Queues and DLQs are created from the subscriptions files"
+          - "Tests use fixture subscriptions, because no apps exist yet"
+
+      - key: E0-14
+        title: "Add pnpm check:env"
+        labels: [tooling]
+        size: M
+        depends_on: [E0-11]
+        tests: [unit]
+        acceptance:
+          - "It checks everything listed for `pnpm check:env` in ADR 0015, except app `.env` schemas, which start with the first app in E2"
+          - "Every failure prints the command that fixes it, and the script exits non-zero"
+          - "It changes nothing and is safe to re-run"
+          - "AWS checks can be skipped, so local-only work doesn't need an AWS account"
+
+      - key: E0-15
+        title: "Add pnpm bootstrap and pnpm dev"
+        labels: [tooling]
+        size: M
+        depends_on: [E0-13, E0-14]
+        acceptance:
+          - "`pnpm bootstrap` installs, creates missing `.env` files without overwriting existing ones, starts Compose, and runs any migrations and seeds that exist"
+          - "`pnpm dev` starts Compose, `local-bus` and all apps in watch mode, and can be filtered to one app"
+          - "The root README covers clone, `check:env`, `bootstrap` and `dev`, and has been followed from a fresh clone"
+
+  - key: E1
+    title: "AWS platform"
+    labels: [infra]
+    depends_on: [E0]
+    adrs: ["0005", "0008", "0011", "0012", "0017"]
+    goal: "Have a secure, low-cost `dev` environment that services can be deployed into from GitHub."
+    exit_criteria:
+      - "SSO access works and CDK is bootstrapped"
+      - "`shop-account` and the `network`, `data` and `compute` stacks are deployed"
+      - "GitHub deploys through OIDC roles, with no stored AWS keys"
+      - "The budget alarm is active"
+      - "The environment can sleep and wake, and sleeps automatically every night"
+    tasks:
+      - key: E1-01
+        title: "Set up AWS account access"
+        labels: [infra]
+        size: S
+        depends_on: []
+        acceptance:
+          - "The root user has MFA and no access keys"
+          - "IAM Identity Center is enabled, and an SSO profile works in `eu-west-1`"
+          - "The manual steps are documented without account IDs or email addresses"
+
+      - key: E1-02
+        title: "Create the shared CDK app"
+        labels: [infra]
+        size: M
+        depends_on: []
+        tests: [infra]
+        acceptance:
+          - "`infra/` is a CDK app with `shop-account` and the `network`, `data` and `compute` stacks, named as in ADR 0011"
+          - "Every resource is tagged with `project`, `env` and `app`"
+          - "cdk-nag runs on every stack, and each suppression has a reason"
+          - "Shared values are published as SSM parameters under `/shop/{env}/`, with no CloudFormation exports"
+          - "Termination protection is on for every stack except `compute`"
+
+      - key: E1-03
+        title: "Deploy shop-account with pnpm aws:bootstrap"
+        labels: [infra]
+        size: M
+        depends_on: [E1-01, E1-02]
+        tests: [infra]
+        acceptance:
+          - "`pnpm aws:bootstrap` runs `cdk bootstrap` and deploys `shop-account`, and is safe to re-run"
+          - "`gh-plan` is read-only and trusted only for pull requests from this repo"
+          - "`gh-deploy` is trusted only for `main` and the `dev` GitHub environment, with the permissions in ADR 0017"
+          - "The $60 monthly budget alerts at 50% and 80% of actual spend and 100% of forecast"
+          - "The alerts topic's email subscription is confirmed, and the address isn't in the repo"
+
+      - key: E1-04
+        title: "Deploy the network stack"
+        labels: [infra]
+        size: S
+        depends_on: [E1-03]
+        tests: [infra]
+        acceptance:
+          - "The VPC has public subnets and isolated database subnets, with no NAT gateway by default"
+          - "S3 and DynamoDB gateway endpoints are enabled"
+          - "The `privateNetworking` flag adds private subnets and a NAT gateway, covered by a test"
+          - "The DNS zone and certificate are left out until there is a custom domain"
+
+      - key: E1-05
+        title: "Deploy Postgres in the data stack"
+        labels: [infra]
+        size: M
+        depends_on: [E1-04]
+        tests: [infra]
+        acceptance:
+          - "One `db.t4g.micro` instance runs in the isolated subnets and isn't publicly accessible"
+          - "Storage is encrypted, backups are on, and admin credentials are in Secrets Manager"
+          - "The instance uses `RemovalPolicy.RETAIN`, and a stack policy denies replacing or deleting it"
+          - "How each app gets its own database and role is decided and recorded in ADR 0008"
+
+      - key: E1-06
+        title: "Deploy the event bus in the data stack"
+        labels: [infra]
+        size: S
+        depends_on: [E1-03]
+        tests: [infra]
+        acceptance:
+          - "A custom EventBridge bus exists with an archive"
+          - "The bus ARN is published to `/shop/{env}/bus/arn`"
+          - "A test event sent to the bus appears in the archive"
+
+      - key: E1-07
+        title: "Deploy the compute stack"
+        labels: [infra]
+        size: M
+        depends_on: [E1-04]
+        tests: [infra]
+        acceptance:
+          - "The ECS cluster supports Fargate and Fargate Spot, with a Service Connect namespace"
+          - "The ALB is internal and can't be reached from the internet"
+          - "The stack can be destroyed and redeployed without affecting `network` or `data`"
+
+      - key: E1-08
+        title: "Show infrastructure changes on pull requests"
+        labels: [infra, tooling]
+        size: M
+        depends_on: [E1-03]
+        acceptance:
+          - "CI runs `cdk synth` and cdk-nag when `infra/` changes"
+          - "`cdk diff` is posted as a PR comment using `gh-plan`, and updated rather than repeated"
+          - "PRs from forks get no AWS credentials"
+
+      - key: E1-09
+        title: "Deploy shared infrastructure from main"
+        labels: [infra, tooling]
+        size: M
+        depends_on: [E1-05, E1-06, E1-07, E1-08]
+        acceptance:
+          - "`deploy.yml` deploys `network`, `data` and `compute` in order when `infra/` changes"
+          - "It uses `gh-deploy` through OIDC and never deploys `shop-account`"
+          - "Deploys never overlap, and a running deploy is never cancelled"
+
+      - key: E1-10
+        title: "Add environment sleep, wake and teardown"
+        labels: [infra, tooling]
+        size: M
+        depends_on: [E1-05, E1-07]
+        tests: [unit, infra]
+        acceptance:
+          - "`pnpm env:sleep` scales every service to zero and stops RDS; `pnpm env:wake` reverses it and waits until RDS is available"
+          - "Both are safe to re-run, and work when no services exist yet"
+          - "An EventBridge Scheduler rule sleeps the environment every night, and still runs when `compute` is destroyed"
+          - "`pnpm env:down` destroys only compute stacks, and asks for confirmation first"
+
+      - key: E1-11
+        title: "Detect infrastructure drift"
+        labels: [infra, tooling]
+        size: S
+        depends_on: [E1-09]
+        acceptance:
+          - "`drift.yml` compares every shared stack with `main` each week"
+          - "It opens an issue when something has drifted, and doesn't open duplicates"
+
+  - key: E2
+    title: "Walking skeleton"
+    labels: ["app:orders", "app:inventory", infra, tooling]
+    depends_on: [E1]
+    adrs: ["0002", "0004", "0006", "0008", "0016", "0017", "0018"]
+    goal: "Prove that everything connects end to end with the smallest possible `orders` and `inventory`."
+    exit_criteria:
+      - "`orders` sends one command and `inventory` replies with one event, both through the outbox"
+      - "Both apps are deployed by the pipeline"
+      - "The whole exchange shows as one trace in Grafana"
+      - "Shared packages are extracted where both apps need the same thing"
+    tasks: []
+
+  - key: E3
+    title: "API"
+    labels: ["app:api", "pkg:api-client"]
+    depends_on: [E2]
+    adrs: ["0009", "0014"]
+    goal: "Give the storefront one public API in front of the internal services."
+    exit_criteria:
+      - "`api` is reachable through CloudFront at `/api/*`"
+      - "Its OpenAPI spec is generated and checked in CI"
+      - "`api-client` is generated from that spec"
+      - "`api` calls backend services over Service Connect"
+    tasks: []
+
+  - key: E4
+    title: "Auth"
+    labels: ["pkg:auth", "app:api", infra]
+    depends_on: [E3]
+    adrs: ["0010", "0015"]
+    goal: "Let users log in securely, and let every service verify who is calling."
+    exit_criteria:
+      - "The Cognito user pool is deployed, with a mock OIDC server for local use"
+      - "Login, refresh and logout work with httpOnly cookies"
+      - "Every backend service verifies JWTs with `@shop/auth`"
+    tasks: []
+
+  - key: E5
+    title: "Web storefront"
+    labels: ["app:web"]
+    depends_on: [E3, E4]
+    adrs: ["0002", "0009"]
+    goal: "Give customers a storefront where they can log in and fill a cart."
+    exit_criteria:
+      - "The SPA is served from S3 and CloudFront"
+      - "Customers can log in and out"
+      - "The cart is kept in local storage"
+      - "The checkout UI shell is in place"
+    tasks: []
+
+  - key: E6
+    title: "Inventory"
+    labels: ["app:inventory"]
+    depends_on: [E2]
+    adrs: ["0006", "0007", "0008"]
+    goal: "Track stock and reserve it safely when many orders compete for it."
+    exit_criteria:
+      - "Stock levels are stored in DynamoDB"
+      - "Conditional writes prevent overselling"
+      - "Reservations expire on their own"
+      - "`StockReleased` is published when stock is released"
+    open_questions:
+      - "Is stock released by a `ReleaseStock` command, or does `inventory` react to `OrderCancelled`?"
+    tasks: []
+
+  - key: E7
+    title: "Catalog"
+    labels: ["app:catalog"]
+    depends_on: [E2]
+    adrs: ["0002", "0008"]
+    goal: "Own products and prices, and tell other services when they change."
+    exit_criteria:
+      - "Products and prices are stored and can be queried"
+      - "`ProductPublished` and `PriceChanged` are published"
+      - "Customers can browse products in the storefront"
+    tasks: []
+
+  - key: E8
+    title: "Payments"
+    labels: ["app:payments"]
+    depends_on: [E2]
+    adrs: ["0007", "0009", "0013"]
+    goal: "Take payments through Stripe in test mode, without card data touching our servers."
+    exit_criteria:
+      - "A PaymentIntent is created when stock is reserved"
+      - "Webhooks are verified, and duplicates are ignored"
+      - "Payment is captured on `OrderConfirmed` and cancelled on `OrderCancelled`"
+      - "The `PaymentProvider` fake and the Stripe adapter pass the same contract tests"
+    tasks: []
+
+  - key: E9
+    title: "Orders & checkout"
+    labels: ["app:orders"]
+    depends_on: [E6, E7, E8]
+    adrs: ["0002", "0007", "0016"]
+    goal: "Take an order from checkout to captured payment, and recover cleanly when a step fails."
+    exit_criteria:
+      - "The full saga state machine is in place, including timeouts"
+      - "Prices are copied onto the order when it is placed"
+      - "Customers can see an order timeline"
+      - "E2E journeys 1 to 4 pass"
+    tasks: []
+
+  - key: E10
+    title: "Notifications"
+    labels: ["app:notifications"]
+    depends_on: [E9]
+    adrs: ["0002", "0008", "0019"]
+    goal: "Email customers about their orders."
+    exit_criteria:
+      - "Order emails are sent through SES"
+      - "Email addresses are looked up from Cognito and never carried in events"
+      - "A duplicate event never sends a second email"
+    tasks: []
+
+  - key: E11
+    title: "Audit trail"
+    labels: [infra]
+    depends_on: [E1]
+    adrs: ["0019"]
+    goal: "Keep a permanent, searchable record of who did what and when."
+    exit_criteria:
+      - "Every `shop.*` event is delivered to S3 through Firehose"
+      - "Events can be queried in Athena"
+      - "Common queries are saved in `docs/audit-queries/`"
+    tasks: []
+
+  - key: E12
+    title: "Observability & ops"
+    labels: [infra, tooling, "pkg:observability"]
+    depends_on: [E9]
+    adrs: ["0017", "0018"]
+    goal: "Spot problems early, and have the tools to fix them."
+    exit_criteria:
+      - "Every alarm in ADR 0018 exists and has a runbook"
+      - "Deployment alarms roll back a bad release"
+      - "The Grafana system dashboard is in place"
+      - "DLQ inspect, DLQ redrive and event replay tools work"
+    tasks: []
+
+  - key: E13
+    title: "Admin"
+    labels: ["app:web", "app:api", "app:catalog", "app:inventory"]
+    depends_on: [E4, E6, E7]
+    adrs: ["0002", "0010"]
+    goal: "Let admins manage products and stock without seed scripts."
+    exit_criteria:
+      - "Only members of the Cognito `admin` group can use `/api/admin/*`"
+      - "Admins can manage products and stock in `web`"
+    tasks: []
