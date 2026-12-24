@@ -85,6 +85,7 @@ epics:
           - "lefthook runs Biome on staged files and a quick typecheck of affected projects"
           - "A `commit-msg` hook runs commitlint and rejects messages that don't match `<type>[(scope)][!]: SHOP-<issue>: <description>`"
           - "`feat: SHOP-1746: initial auth setup` passes; the same message without the type or ticket number fails"
+          - "A `pre-push` hook rejects branches not named `feature/SHOP-<issue>` or `fix/SHOP-<issue>`, and any direct push to `main`"
 
       - key: E0-04
         title: "Add shared Vitest config"
