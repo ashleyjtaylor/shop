@@ -6,7 +6,6 @@
     "transit": {
       "dependsOn": ["^transit"]
     },
-    "lint": {},
     "typecheck": {
       "dependsOn": ["transit"]
     },

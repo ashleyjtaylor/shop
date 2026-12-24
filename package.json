@@ -8,11 +8,17 @@
   },
   "scripts": {
     "bundle": "turbo run bundle",
-    "lint": "turbo run lint",
+    "format": "biome check --write",
+    "lint": "biome check",
+    "prepare": "lefthook install",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck"
   },
   "devDependencies": {
+    "@biomejs/biome": "catalog:",
+    "@commitlint/cli": "catalog:",
+    "@commitlint/config-conventional": "catalog:",
+    "lefthook": "catalog:",
     "turbo": "catalog:"
   }
 }

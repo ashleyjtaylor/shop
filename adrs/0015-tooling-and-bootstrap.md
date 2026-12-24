@@ -17,12 +17,12 @@ Every contributor (and CI) needs the same toolchain, a one-command path from clo
 | pnpm | Pinned with `packageManager` in the root `package.json`. CI installs it with `pnpm/action-setup`. |
 | CLIs (AWS, Stripe, gh) | Installed via Homebrew. Not pinned; `pnpm check:env` checks minimum versions. |
 | TypeScript | Strict, `module: nodenext`. Presets come from `@shop/tsconfig` (`base`, `node`, `react`, `cdk`). |
-| Lint and format | **Biome only**, from a root `biome.json` (nested configs for overrides). No ESLint or Prettier. |
-| Type checks | `tsc --noEmit` per project in CI. Biome's `noFloatingPromises` is enabled. It doesn't catch everything typescript-eslint would, so `packages/messaging` must explicitly await every handler. |
+| Lint and format | **Biome only**, from a root `biome.json` (nested configs for overrides). `pnpm lint` checks the whole repo and `pnpm format` fixes it. Markdown is excluded, because Biome's Markdown formatter can change its meaning. No ESLint or Prettier. |
+| Type checks | `tsc --noEmit` per project in CI. Biome's `noFloatingPromises` is enabled. It's still in Biome's experimental "nursery" group, so Biome is pinned to an exact version. It doesn't catch everything typescript-eslint would, so `packages/messaging` must explicitly await every handler. |
 | Tests | **Vitest**, with shared config from `@shop/vitest-config` |
 | Dependency versions | **pnpm catalogs**: one version of CDK, Zod, Fastify, Drizzle, etc. for the whole workspace |
 | Dependency updates | **Renovate**, with grouped updates and catalog-aware |
-| Git hooks | **lefthook**: Biome on staged files, quick typecheck of affected projects, commit message check |
+| Git hooks | **lefthook**: Biome on staged files, quick typecheck of affected projects, commit message check, branch name check on push |
 | Commits | **Conventional Commits with the ticket number**, on every commit and PR title (below). PRs are squash-merged using the PR title. |
 | Branch protection | `main`: PR required, status checks must pass, linear history |
 
@@ -38,7 +38,7 @@ Format: `<type>[(scope)][!]: SHOP-<issue>: <description>`, for example `feat: SH
 
 - **Internal packages are source-only** ([0003](0003-monorepo-apps-vs-packages.md)): no build step, no project references.
 - **Apps are bundled** into a single file with tsdown/esbuild for their Docker images ([0004](0004-compute-ecs-fargate.md)).
-- **Turborepo** caches lint, typecheck, test and bundle tasks per app.
+- **Turborepo** caches typecheck, test and bundle tasks per app. Linting runs once for the whole repo, because Biome is fast enough not to need caching.
 
 ### Scripts (`tools/scripts`, written in TypeScript)
 

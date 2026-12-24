@@ -12,4 +12,12 @@ engineStrict: true
 # One version of each shared dependency for the whole workspace.
 # Packages refer to these as "catalog:".
 catalog:
+  "@biomejs/biome": 2.6.12
+  "@commitlint/cli": 21.3.0
+  "@commitlint/config-conventional": 21.3.0
+  lefthook: 2.3.3
   turbo: 2.11.17
+
+# lefthook's own install script isn't needed: "prepare" in package.json installs the hooks.
+allowBuilds:
+  lefthook: false
