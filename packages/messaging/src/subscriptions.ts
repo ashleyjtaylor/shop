@@ -34,11 +34,13 @@ export function defineSubscriptions({
 }: SubscriptionsInput): Subscriptions {
   const patterns = Object.entries(events).flatMap(([publisher, types]) => {
     checkNames(`${app} events from ${publisher}`, types)
+
     return types.map((type) => ({
       source: `shop.${publisher as AppName}` as const,
       type,
     }))
   })
+
   checkNames(`${app} commands`, commands)
 
   return { app, events: patterns, commands: [...commands] }
@@ -46,13 +48,16 @@ export function defineSubscriptions({
 
 function checkNames(label: string, names: readonly string[]): void {
   const seen = new Set<string>()
+
   for (const name of names) {
     if (!MESSAGE_NAME.test(name)) {
       throw new Error(`${label}: '${name}' must look like 'OrderPlaced'`)
     }
+
     if (seen.has(name)) {
       throw new Error(`${label}: '${name}' is listed twice`)
     }
+
     seen.add(name)
   }
 }

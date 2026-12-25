@@ -37,6 +37,7 @@ describe('defineSubscriptions', () => {
       app: 'notifications',
       events: { orders: ['Updated'], catalog: ['Updated'] },
     })
+
     expect(events).toHaveLength(2)
   })
 
@@ -64,6 +65,7 @@ describe('defineSubscriptions', () => {
         events: { orders: ['OrderPlaced', 'OrderPlaced'] },
       }),
     ).toThrow("'OrderPlaced' is listed twice")
+
     expect(() =>
       defineSubscriptions({
         app: 'inventory',

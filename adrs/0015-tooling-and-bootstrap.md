@@ -26,6 +26,13 @@ Every contributor (and CI) needs the same toolchain, a one-command path from clo
 | Commits | **Conventional Commits with the ticket number**, on every commit and PR title (below). PRs are squash-merged using the PR title. |
 | Branch protection | `main`: PR required, status checks must pass, linear history |
 
+### Code spacing
+
+- Leave a blank line after a group of `const`s, after an `if` or loop, and before a `return`.
+- Consecutive `const`s stay together, and a block doesn't start or end with a blank line.
+
+Biome has no rule for this, so it's checked in review.
+
 ### Commit messages
 
 Format: `<type>[(scope)][!]: SHOP-<issue>: <description>`, for example `feat: SHOP-1746: initial auth setup`.
