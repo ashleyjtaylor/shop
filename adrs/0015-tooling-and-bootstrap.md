@@ -81,7 +81,7 @@ Format: `<type>[(scope)][!]: SHOP-<issue>: <description>`, for example `feat: SH
 
 - `docker compose up --detach --wait` starts the containers. `docker compose down --volumes` stops them and deletes all local data.
 - Postgres and DynamoDB data survives a restart. ElasticMQ queues don't.
-- Ports are only reachable from your own machine: Postgres 5432, DynamoDB 8000, ElasticMQ 9324.
+- Ports are only reachable from your own machine: Postgres 5432, DynamoDB 8000, ElasticMQ 9324, `local-bus` 4010.
 
 ### `tools/local-bus`
 
@@ -89,6 +89,9 @@ A small dev-only process that **pretends to be EventBridge**.
 
 - It implements EventBridge's `PutEvents` HTTP API. Apps use the real AWS SDK client, with only the `endpoint` changed, so app code is identical locally and in AWS.
 - It loads every app's `src/subscriptions.ts` and forwards each event to the ElasticMQ queues subscribed to it, in the same envelope EventBridge uses.
+- It creates every app's queues and DLQs in ElasticMQ when it starts. If ElasticMQ restarts, restart `local-bus` too.
+- It listens on `http://127.0.0.1:4010`, and its bus is called `shop-local`. It rejects events sent to any other bus, or with no bus name, because AWS would send those to a bus none of our rules listen to.
+- If it can't deliver an event, `PutEvents` reports that entry as failed, so the publisher can retry. In AWS, EventBridge accepts the event and retries by itself.
 - Commands bypass it and go straight to ElasticMQ, just as they go straight to SQS in AWS.
 - **Limitations:**
   - Rules match on `source` + `detail-type` only. That's also the only matching we allow in AWS.
@@ -125,7 +128,7 @@ Local and AWS routing therefore can't drift apart.
 
 - Clone → `pnpm check:env` → `pnpm bootstrap` → `pnpm dev` is the whole onboarding.
 - The local environment runs the same code paths as AWS for messaging and auth.
-- We own and maintain `local-bus`: about 150 lines, plus tests.
+- We own and maintain `local-bus`: about 400 lines, plus tests.
 - Biome alone gives slightly weaker async-safety checks than typescript-eslint. This is mitigated by strict `tsc`, the consumer runtime design, and tests.
 
 ## Alternatives considered

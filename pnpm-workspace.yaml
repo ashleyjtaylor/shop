@@ -12,16 +12,23 @@ engineStrict: true
 # One version of each shared dependency for the whole workspace.
 # Packages refer to these as "catalog:".
 catalog:
+  "@aws-sdk/client-eventbridge": 3.1197.0
+  "@aws-sdk/client-sqs": 3.1197.0
   "@biomejs/biome": 2.6.12
   "@commitlint/cli": 21.3.0
   "@commitlint/config-conventional": 21.3.0
   "@types/node": 24.19.5
   "@vitest/coverage-v8": 5.1.2
   lefthook: 2.3.3
+  testcontainers: 12.2.3
   turbo: 2.11.17
   typescript: 7.1.2
   vitest: 5.1.2
 
 # lefthook's own install script isn't needed: "prepare" in package.json installs the hooks.
+# The others are optional speed-ups for testcontainers.
 allowBuilds:
+  cpu-features: false
   lefthook: false
+  protobufjs: false
+  ssh2: false

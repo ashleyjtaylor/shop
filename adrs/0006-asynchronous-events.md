@@ -13,8 +13,11 @@ Synchronous call chains between services create temporal coupling and cascading 
 
 ### Transport
 
-- One custom **EventBridge** bus, with an **archive** so events can be replayed.
+- One custom **EventBridge** bus per environment, called `shop-{env}`, with an **archive** so events can be replayed.
 - **Each consumer has its own SQS queue and DLQ**, subscribed to the bus by an EventBridge rule filtering the event types it needs. This gives buffering, retries, backpressure and isolation per consumer.
+  - Events and commands have separate queues: `shop-{env}-<app>-events` and `shop-{env}-<app>-commands`. Each has a DLQ with `-dlq` on the end.
+  - A message moves to the DLQ after being received 5 times.
+  - The names and the limit are defined once, in `packages/messaging`, for both CDK and `local-bus`.
 - **Sync HTTP** between services goes over ECS Service Connect and is kept to a minimum ([0014](0014-synchronous-api-style.md)). A frequent sync dependency is a signal that the boundary is wrong or that a local read model is needed.
 
 ### Events vs commands
