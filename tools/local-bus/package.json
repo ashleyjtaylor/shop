@@ -1,0 +1,23 @@
+{
+  "name": "@shop/local-bus",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/main.ts",
+    "test": "vitest run --project unit --coverage",
+    "test:service": "vitest run --project service",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-sqs": "catalog:",
+    "@shop/messaging": "workspace:*"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-eventbridge": "catalog:",
+    "@shop/tsconfig": "workspace:*",
+    "@shop/vitest-config": "workspace:*",
+    "@types/node": "catalog:",
+    "testcontainers": "catalog:",
+    "vitest": "catalog:"
+  }
+}
