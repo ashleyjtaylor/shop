@@ -92,6 +92,23 @@ A small dev-only process that **pretends to be EventBridge**.
 
 Each app declares its subscriptions in `src/subscriptions.ts`: the event types it consumes, and the commands it accepts.
 
+```ts
+import { defineSubscriptions } from '@shop/messaging/subscriptions'
+
+export default defineSubscriptions({
+  app: 'payments',
+  events: {
+    inventory: ['StockReserved'],
+    orders: ['OrderConfirmed', 'OrderCancelled'],
+  },
+})
+```
+
+- An app that accepts commands lists them too: `commands: ['ReserveStock']`.
+- Events are grouped by the app that publishes them. `orders` becomes the EventBridge source `shop.orders`.
+- The file only describes subscriptions, so it can be loaded without starting the app. It must not import handlers or anything else from the app.
+- The type lives in `packages/messaging`, because every consumer, `local-bus` and `cdk-constructs` use it ([0003](0003-monorepo-apps-vs-packages.md)). It has its own import path, so loading it doesn't load the rest of the package.
+
 - The CDK `EventConsumer` construct reads that file to create queues and EventBridge rules.
 - `local-bus` reads it to route events.
 
