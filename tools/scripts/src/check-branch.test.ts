@@ -28,6 +28,7 @@ describe('checkPush', () => {
 
   it('should reject pushing to main or deleting it', () => {
     const error = "Don't push to main. Open a pull request instead."
+
     expect(checkPush(push('refs/heads/main'))).toEqual([error])
     expect(checkPush(remove('refs/heads/main'))).toEqual([error])
   })
@@ -45,6 +46,7 @@ describe('checkPush', () => {
       push('refs/heads/feature/SHOP-1') +
       push('refs/heads/main') +
       push('refs/heads/my-branch')
+
     expect(checkPush(input)).toHaveLength(2)
   })
 

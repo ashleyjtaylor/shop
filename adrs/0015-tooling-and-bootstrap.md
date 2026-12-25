@@ -26,6 +26,13 @@ Every contributor (and CI) needs the same toolchain, a one-command path from clo
 | Commits | **Conventional Commits with the ticket number**, on every commit and PR title (below). PRs are squash-merged using the PR title. |
 | Branch protection | `main`: PR required, status checks must pass, linear history |
 
+### Code spacing
+
+- Leave a blank line after a group of `const`s, after an `if` or loop, and before a `return`.
+- Consecutive `const`s stay together, and a block doesn't start or end with a blank line.
+
+Biome has no rule for this, so it's checked in review.
+
 ### Commit messages
 
 Format: `<type>[(scope)][!]: SHOP-<issue>: <description>`, for example `feat: SHOP-1746: initial auth setup`.
@@ -91,6 +98,23 @@ A small dev-only process that **pretends to be EventBridge**.
 ### One definition of subscriptions
 
 Each app declares its subscriptions in `src/subscriptions.ts`: the event types it consumes, and the commands it accepts.
+
+```ts
+import { defineSubscriptions } from '@shop/messaging/subscriptions'
+
+export default defineSubscriptions({
+  app: 'payments',
+  events: {
+    inventory: ['StockReserved'],
+    orders: ['OrderConfirmed', 'OrderCancelled'],
+  },
+})
+```
+
+- An app that accepts commands lists them too: `commands: ['ReserveStock']`.
+- Events are grouped by the app that publishes them. `orders` becomes the EventBridge source `shop.orders`.
+- The file only describes subscriptions, so it can be loaded without starting the app. It must not import handlers or anything else from the app.
+- The type lives in `packages/messaging`, because every consumer, `local-bus` and `cdk-constructs` use it ([0003](0003-monorepo-apps-vs-packages.md)). It has its own import path, so loading it doesn't load the rest of the package.
 
 - The CDK `EventConsumer` construct reads that file to create queues and EventBridge rules.
 - `local-bus` reads it to route events.

@@ -14,6 +14,7 @@ export function checkPush(input: string): string[] {
 
   for (const line of input.split('\n')) {
     const [, localSha, remoteRef] = line.trim().split(' ')
+
     // Skips blank lines, and refs that aren't branches, such as tags.
     if (!localSha || !remoteRef?.startsWith(BRANCH_REF)) continue
 
@@ -35,6 +36,8 @@ export function checkPush(input: string): string[] {
 
 if (import.meta.main) {
   const errors = checkPush(readFileSync(0, 'utf8'))
+
   for (const error of errors) console.error(error)
+
   if (errors.length > 0) process.exitCode = 1
 }
