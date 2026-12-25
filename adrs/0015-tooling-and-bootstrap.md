@@ -72,6 +72,10 @@ Format: `<type>[(scope)][!]: SHOP-<issue>: <description>`, for example `feat: SH
 | Cognito | **mock-oauth2-server**: a real OIDC authorization-code flow and JWKS |
 | Stripe | Real test mode, with `stripe listen` forwarding webhooks |
 
+- `docker compose up --detach --wait` starts the containers. `docker compose down --volumes` stops them and deletes all local data.
+- Postgres and DynamoDB data survives a restart. ElasticMQ queues don't.
+- Ports are only reachable from your own machine: Postgres 5432, DynamoDB 8000, ElasticMQ 9324.
+
 ### `tools/local-bus`
 
 A small dev-only process that **pretends to be EventBridge**.

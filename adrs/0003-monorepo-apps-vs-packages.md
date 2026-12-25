@@ -22,8 +22,10 @@ packages/  contracts  messaging  auth  service-kit  env  observability  db  test
            api-client  cdk-constructs  tsconfig  vitest-config
 tools/     scripts  local-bus  generators (see 0015)
 infra/     global CDK app (see 0011)
+docker/    setup files for the local containers
 adrs/
 biome.json
+compose.yaml
 ```
 
 ### Packages
