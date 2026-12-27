@@ -54,11 +54,19 @@ Format: `<type>[(scope)][!]: SHOP-<issue>: <description>`, for example `feat: SH
 |---|---|
 | `pnpm check:env` | Read-only checks, safe to re-run (list below). Every failure prints the command that fixes it. |
 | `pnpm bootstrap` | First run: install, create each app's `.env` from `.env.example`, start Docker Compose, deploy the `shop-local-*` stacks, run migrations, seed data |
-| `pnpm dev` | Docker Compose + all apps in watch mode (filterable), plus `stripe listen` |
+| `pnpm dev` | Docker Compose + all apps in watch mode. `pnpm dev --filter=@shop/orders` starts one app. |
 | `pnpm deploy:local` | Create or update the AWS resources your local apps use (below) |
 | `pnpm aws:bootstrap` | One-time per account: `cdk bootstrap` in `eu-west-1` (`us-east-1` later, for the custom-domain certificate), and deploy the `shop-account` stack (GitHub OIDC provider and deploy roles, budget alarm, alerts topic) |
 | `pnpm env:sleep` / `env:wake` / `env:down` | Environment lifecycle ([0012](0012-single-aws-account-and-cost.md)) |
 | `pnpm gen app` / `gen package` | `turbo gen` templates (`tools/generators`) for a service, worker or package, wired with `service-kit`, `env`, Dockerfile, CDK stacks and tests |
+
+**How apps plug in to these commands:** `bootstrap` and `dev` run these scripts from each app's `package.json`, if it has them.
+
+| Script | Purpose |
+|---|---|
+| `dev` | Run the app in watch mode. For `payments`, this also runs `stripe listen`. |
+| `db:migrate` | Apply migrations to the local database |
+| `db:seed` | Add test data, after `db:migrate`. Safe to run more than once. |
 
 **`pnpm check:env` checks:**
 - Node and pnpm match their pins.

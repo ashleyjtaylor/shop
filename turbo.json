@@ -17,6 +17,18 @@
     "bundle": {
       "dependsOn": ["transit"],
       "outputs": ["dist/**"]
+    },
+    "db:migrate": {
+      "cache": false
+    },
+    "db:seed": {
+      "dependsOn": ["db:migrate"],
+      "cache": false
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["AWS_*"]
     }
   }
 }
