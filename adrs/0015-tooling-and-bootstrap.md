@@ -67,7 +67,9 @@ Format: `<type>[(scope)][!]: SHOP-<issue>: <description>`, for example `feat: SH
 - `CDKToolkit` stack exists, i.e. CDK has been bootstrapped.
 - Stripe CLI is installed and logged in; `gh` is authenticated.
 - Every app's `.env` passes its `@shop/env` Zod schema.
-- Required local ports are free.
+- The ports in `compose.yaml` are free, or already used by this repo's own containers.
+
+`pnpm check:env --skip-aws` leaves out the AWS checks. The check itself changes nothing, but pnpm installs the workspace's packages before running any script if they're missing or out of date.
 
 ### Local environment
 
