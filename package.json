@@ -8,6 +8,7 @@
   },
   "scripts": {
     "bundle": "turbo run bundle",
+    "check:env": "node tools/scripts/src/check-env.ts",
     "format": "biome check --write",
     "lint": "biome check",
     "prepare": "lefthook install",
