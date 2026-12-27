@@ -7,8 +7,10 @@
     "node": ">=24 <25"
   },
   "scripts": {
+    "bootstrap": "pnpm install && node tools/scripts/src/create-env-files.ts && docker compose up --detach --wait && turbo run db:migrate db:seed",
     "bundle": "turbo run bundle",
     "check:env": "node tools/scripts/src/check-env.ts",
+    "dev": "docker compose up --detach --wait && turbo run dev",
     "format": "biome check --write",
     "lint": "biome check",
     "prepare": "lefthook install",
