@@ -28,7 +28,7 @@ We need to plan and track the build in small, reviewable increments, next to the
 - **Size:** S / M / L
 - **Views:**
   - by epic (parent issue);
-  - by component (grouped by `app:` / `pkg:` label).
+  - by component (sliced by `app:` / `pkg:` label, because GitHub can't group by labels).
 - **No sprints or iterations.**
 - **Built-in automations:** new issues are added to the board; merged PRs move linked tasks to Done.
 
@@ -79,7 +79,10 @@ Branches are named `feature/SHOP-<issue>` or `fix/SHOP-<issue>`: `fix` for bugs,
 ### Backlog as code
 
 - Epics and tasks are defined in `docs/backlog.yml`, so they're versioned and reviewed.
-- A script (`tools/scripts`, using `gh`) creates and updates labels, epics and sub-issues from that file, and is safe to re-run.
+- `pnpm sync:backlog` shows how GitHub differs from that file. `pnpm sync:backlog --apply` creates and updates labels, epics, sub-issues and sizes to match. It's safe to re-run.
+  - It finds an issue by the hidden `<!-- backlog:E0-01 -->` marker in its description, so don't remove it. Titles can change freely.
+  - **The file wins.** Edits made to an open issue's title or description on GitHub are overwritten. Ticked boxes and labels that aren't in the file are kept.
+  - It never closes or deletes an issue, and never changes a closed one.
 - Tasks are detailed **one or two epics ahead**, not all up front.
 
 ## Consequences

@@ -14,6 +14,7 @@
     "format": "biome check --write",
     "lint": "biome check",
     "prepare": "lefthook install",
+    "sync:backlog": "node tools/scripts/src/sync-backlog.ts",
     "test": "turbo run test",
     "test:service": "turbo run test:service",
     "typecheck": "turbo run typecheck"

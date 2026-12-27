@@ -6,6 +6,10 @@
     "test": "vitest run --project unit --coverage",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "yaml": "catalog:",
+    "zod": "catalog:"
+  },
   "devDependencies": {
     "@shop/tsconfig": "workspace:*",
     "@shop/vitest-config": "workspace:*",

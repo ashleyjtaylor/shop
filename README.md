@@ -35,6 +35,7 @@ pnpm dev --filter=@shop/orders
 | `pnpm typecheck` | Check types |
 | `pnpm test` | Run unit tests |
 | `pnpm test:service` | Run tests against real databases and queues (needs Docker) |
+| `pnpm sync:backlog` | Show how GitHub issues differ from `docs/backlog.yml`. Add `--apply` to update them. |
 | `docker compose down --volumes` | Stop Postgres and delete its data |
 
 ## Where things are
