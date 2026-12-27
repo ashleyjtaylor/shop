@@ -20,7 +20,7 @@ We will use a **pnpm workspaces + Turborepo** monorepo.
 apps/      web  api  orders  inventory  payments  catalog  notifications
 packages/  contracts  messaging  auth  service-kit  env  observability  db  testing
            api-client  cdk-constructs  tsconfig  vitest-config
-tools/     scripts  local-bus  generators (see 0015)
+tools/     scripts  generators (see 0015)
 infra/     global CDK app (see 0011)
 docker/    setup files for the local containers
 adrs/
@@ -33,7 +33,7 @@ compose.yaml
 | Package | Responsibility |
 |---|---|
 | `contracts` | Zod schemas for every event and command (versioned); exports TS types and JSON Schema. The only thing services share about each other. HTTP APIs are shared via OpenAPI instead ([0014](0014-synchronous-api-style.md)). |
-| `messaging` | Subscriptions format ([0015](0015-tooling-and-bootstrap.md)), event envelope, EventBridge publisher, SQS consumer runtime (long-poll, batching, visibility extension, DLQ, graceful shutdown), idempotency guard, Postgres outbox and relay |
+| `messaging` | Subscriptions format ([0015](0015-tooling-and-bootstrap.md)), queue names, event envelope, EventBridge publisher, SQS consumer runtime (long-poll, batching, visibility extension, DLQ, graceful shutdown), idempotency guard, Postgres outbox and relay |
 | `auth` | JWT verification (`jose` + Cognito JWKS), typed `Principal`, Fastify plugin, scope/role guards |
 | `service-kit` | Opinionated Fastify bootstrap: health/readiness, error mapping, graceful shutdown, request context; wires in `env`, `observability` and `auth` |
 | `env` | Zod-validated environment loading (fail fast) and SSM/Secrets Manager resolution |

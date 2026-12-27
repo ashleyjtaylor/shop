@@ -50,7 +50,7 @@ epics:
     exit_criteria:
       - "The pnpm and Turborepo workspace is in place, with Biome and tsconfig presets"
       - "`pnpm check:env`, `pnpm bootstrap` and `pnpm dev` work from a fresh clone"
-      - "Docker Compose and `local-bus` run locally"
+      - "Postgres runs locally in Docker Compose"
       - "CI runs on every PR and is required to merge"
     tasks:
       - key: E0-01
@@ -179,16 +179,16 @@ epics:
           - "Where the shared type lives is decided and follows ADR 0003"
 
       - key: E0-13
-        title: "Build local-bus"
+        title: "Use real AWS for local messaging and DynamoDB"
         labels: [tooling]
-        size: M
+        size: S
         depends_on: [E0-11, E0-12]
-        tests: [unit, service]
+        tests: [unit]
         acceptance:
-          - "The real AWS SDK EventBridge client can call `PutEvents` with only its `endpoint` changed"
-          - "Events reach every subscribed ElasticMQ queue in the envelope EventBridge uses, matched on `source` and `detail-type`"
-          - "Queues and DLQs are created from the subscriptions files"
-          - "Tests use fixture subscriptions, because no apps exist yet"
+          - "The ADRs say local apps use Postgres in Docker, and their own `shop-local-*` AWS resources for messaging and DynamoDB"
+          - "Compose runs only Postgres"
+          - "Queue names and the DLQ limit are defined once, in `@shop/messaging`"
+          - "The backlog and open tickets match the new approach"
 
       - key: E0-14
         title: "Add pnpm check:env"
@@ -200,7 +200,7 @@ epics:
           - "It checks everything listed for `pnpm check:env` in ADR 0015, except app `.env` schemas, which start with the first app in E2"
           - "Every failure prints the command that fixes it, and the script exits non-zero"
           - "It changes nothing and is safe to re-run"
-          - "AWS checks can be skipped, so local-only work doesn't need an AWS account"
+          - "AWS checks can be skipped, so work that only needs tests doesn't need an AWS account"
 
       - key: E0-15
         title: "Add pnpm bootstrap and pnpm dev"
@@ -209,7 +209,7 @@ epics:
         depends_on: [E0-13, E0-14]
         acceptance:
           - "`pnpm bootstrap` installs, creates missing `.env` files without overwriting existing ones, starts Compose, and runs any migrations and seeds that exist"
-          - "`pnpm dev` starts Compose, `local-bus` and all apps in watch mode, and can be filtered to one app"
+          - "`pnpm dev` starts Compose and all apps in watch mode, and can be filtered to one app"
           - "The root README covers clone, `check:env`, `bootstrap` and `dev`, and has been followed from a fresh clone"
 
       - key: E0-16
@@ -315,6 +315,7 @@ epics:
           - "A custom EventBridge bus exists with an archive"
           - "The bus ARN is published to `/shop/{env}/bus/arn`"
           - "A test event sent to the bus appears in the archive"
+          - "`pnpm deploy:local` deploys `shop-local-data`, which holds only the bus and its parameter, and `pnpm bootstrap` runs it"
 
       - key: E1-07
         title: "Deploy the compute stack"

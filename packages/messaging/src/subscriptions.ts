@@ -1,4 +1,4 @@
-// CDK and local-bus load this without starting the app, so keep it free of
+// CDK loads this without starting the app, so keep it free of
 // dependencies and side effects.
 
 export type AppName =

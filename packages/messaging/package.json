@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./queues": "./src/queues.ts",
     "./subscriptions": "./src/subscriptions.ts"
   },
   "scripts": {
