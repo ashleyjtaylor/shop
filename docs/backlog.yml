@@ -1,4 +1,5 @@
 # Backlog as code (ADR 0020). Source of truth for labels, epics and tasks.
+# After changing it, run `pnpm sync:backlog` to update GitHub.
 #
 # - Epics become issues; tasks become sub-issues of their epic.
 # - `key` is the permanent ID the sync script matches on. Never reuse or renumber one.
