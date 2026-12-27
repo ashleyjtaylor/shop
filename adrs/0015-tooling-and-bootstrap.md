@@ -53,8 +53,9 @@ Format: `<type>[(scope)][!]: SHOP-<issue>: <description>`, for example `feat: SH
 | Command | Purpose |
 |---|---|
 | `pnpm check:env` | Read-only checks, safe to re-run (list below). Every failure prints the command that fixes it. |
-| `pnpm bootstrap` | First run: install, create each app's `.env` from `.env.example`, start Docker Compose, run migrations, seed data |
-| `pnpm dev` | Docker Compose + `local-bus` + all apps in watch mode (filterable), plus `stripe listen` |
+| `pnpm bootstrap` | First run: install, create each app's `.env` from `.env.example`, start Docker Compose, deploy the `shop-local-*` stacks, run migrations, seed data |
+| `pnpm dev` | Docker Compose + all apps in watch mode (filterable), plus `stripe listen` |
+| `pnpm deploy:local` | Create or update the AWS resources your local apps use (below) |
 | `pnpm aws:bootstrap` | One-time per account: `cdk bootstrap` in `eu-west-1` (`us-east-1` later, for the custom-domain certificate), and deploy the `shop-account` stack (GitHub OIDC provider and deploy roles, budget alarm, alerts topic) |
 | `pnpm env:sleep` / `env:wake` / `env:down` | Environment lifecycle ([0012](0012-single-aws-account-and-cost.md)) |
 | `pnpm gen app` / `gen package` | `turbo gen` templates (`tools/generators`) for a service, worker or package, wired with `service-kit`, `env`, Dockerfile, CDK stacks and tests |
@@ -68,32 +69,23 @@ Format: `<type>[(scope)][!]: SHOP-<issue>: <description>`, for example `feat: SH
 - Every app's `.env` passes its `@shop/env` Zod schema.
 - Required local ports are free.
 
-### Local environment (Docker Compose)
+### Local environment
 
-| AWS / external | Local stand-in |
+Apps run on your machine. They use Postgres in Docker, and **real AWS resources that belong only to your machine**, in an environment called `local`.
+
+| Needed for | Locally |
 |---|---|
-| RDS Postgres | `postgres:17`, with an init script that creates one database and role per service, mirroring [0008](0008-data-ownership-and-storage.md) |
-| DynamoDB | `dynamodb-local` |
-| SQS | **ElasticMQ** |
-| EventBridge | **`tools/local-bus`** (below) |
+| Postgres | `postgres:17` in Docker Compose, with an init script that creates one database and role per service, mirroring [0008](0008-data-ownership-and-storage.md) |
+| EventBridge, SQS, DynamoDB | Real AWS, in the `shop-local-*` stacks ([0011](0011-infrastructure-as-code-cdk-per-app.md)) |
 | Cognito | **mock-oauth2-server**: a real OIDC authorization-code flow and JWKS |
 | Stripe | Real test mode, with `stripe listen` forwarding webhooks |
 
-- `docker compose up --detach --wait` starts the containers. `docker compose down --volumes` stops them and deletes all local data.
-- Postgres and DynamoDB data survives a restart. ElasticMQ queues don't.
-- Ports are only reachable from your own machine: Postgres 5432, DynamoDB 8000, ElasticMQ 9324.
-
-### `tools/local-bus`
-
-A small dev-only process that **pretends to be EventBridge**.
-
-- It implements EventBridge's `PutEvents` HTTP API. Apps use the real AWS SDK client, with only the `endpoint` changed, so app code is identical locally and in AWS.
-- It loads every app's `src/subscriptions.ts` and forwards each event to the ElasticMQ queues subscribed to it, in the same envelope EventBridge uses.
-- Commands bypass it and go straight to ElasticMQ, just as they go straight to SQS in AWS.
-- **Limitations:**
-  - Rules match on `source` + `detail-type` only. That's also the only matching we allow in AWS.
-  - No local archive or replay.
-  - No EventBridge-level delivery retries. SQS redelivery and DLQs still behave normally.
+- `docker compose up --detach --wait` starts Postgres. `docker compose down --volumes` stops it and deletes its data.
+- Postgres is only reachable from your own machine, on port 5432.
+- `pnpm deploy:local` creates or updates the `shop-local-*` stacks. Run it again after changing a subscription or a table.
+- `local` is separate from `dev`. SQS gives each message to only one receiver, so sharing queues would split events between your machine and the deployed apps.
+- **Tests don't use it.** Service tests run DynamoDB Local and ElasticMQ in Testcontainers ([0016](0016-testing-strategy.md)), so tests and CI need no AWS access.
+- **Limitation:** local apps use your own AWS permissions, not their task roles. A missing permission only shows up in `dev`.
 
 ### One definition of subscriptions
 
@@ -114,18 +106,15 @@ export default defineSubscriptions({
 - An app that accepts commands lists them too: `commands: ['ReserveStock']`.
 - Events are grouped by the app that publishes them. `orders` becomes the EventBridge source `shop.orders`.
 - The file only describes subscriptions, so it can be loaded without starting the app. It must not import handlers or anything else from the app.
-- The type lives in `packages/messaging`, because every consumer, `local-bus` and `cdk-constructs` use it ([0003](0003-monorepo-apps-vs-packages.md)). It has its own import path, so loading it doesn't load the rest of the package.
+- The type lives in `packages/messaging`, because every consumer and `cdk-constructs` use it ([0003](0003-monorepo-apps-vs-packages.md)). It has its own import path, so loading it doesn't load the rest of the package.
 
-- The CDK `EventConsumer` construct reads that file to create queues and EventBridge rules.
-- `local-bus` reads it to route events.
-
-Local and AWS routing therefore can't drift apart.
+- The CDK `EventConsumer` construct reads that file to create queues and EventBridge rules, for `local` and `dev` alike.
 
 ## Consequences
 
 - Clone → `pnpm check:env` → `pnpm bootstrap` → `pnpm dev` is the whole onboarding.
-- The local environment runs the same code paths as AWS for messaging and auth.
-- We own and maintain `local-bus`: about 150 lines, plus tests.
+- Messaging and DynamoDB behave locally exactly as they do in `dev`, because they are the same services.
+- Running the apps needs internet access and an AWS login, and a deploy after each subscription or table change.
 - Biome alone gives slightly weaker async-safety checks than typescript-eslint. This is mitigated by strict `tsc`, the consumer runtime design, and tests.
 
 ## Alternatives considered
@@ -133,6 +122,8 @@ Local and AWS routing therefore can't drift apart.
 - **mise / Volta / asdf** for pinning tools. An extra tool to install, low adoption; `.nvmrc` + `engines` + `packageManager` is enough.
 - **ESLint + Prettier.** Mature, with type-aware rules, but slower and needs more config.
 - **Root `tsconfig.base.json`.** Simpler, but no per-kind presets, relative `extends` paths, and every change invalidates every app's cache.
+- **Sharing the `dev` resources.** Nothing extra to deploy, but local and deployed apps would take each other's messages, a local migration could break `dev`, and `dev` is asleep most of the time.
+- **Our own EventBridge stand-in, with ElasticMQ and DynamoDB Local.** Works offline without an AWS account, but it's about 400 lines to maintain, and it can behave differently from AWS.
 - **LocalStack** for EventBridge/SQS/Cognito. Broadest emulation, but licensing has been changing, and it hides less of how the pieces fit.
 - **A "local transport" in `messaging` that bypasses the bus.** Less code, but local and AWS code paths differ.
 - **Compiled internal packages with project references.** Clearer boundaries, but an extra build step and slower feedback.

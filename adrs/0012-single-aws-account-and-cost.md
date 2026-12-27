@@ -12,6 +12,7 @@ Separate AWS accounts per environment (via AWS Organizations) are best practice,
 ### Account and region
 
 - We start with a **single AWS account hosting a `dev` environment**, in **`eu-west-1` (Ireland)**.
+- The same account holds a small `local` environment for apps running on a developer's machine ([0011](0011-infrastructure-as-code-cdk-per-app.md)). It has only pay-per-use resources, so it should cost less than $1 a month and never needs to sleep.
 - Every resource name, SSM path and stack name includes `{env}`, so adding environments needs no refactoring. The one exception is the account-wide `shop-account` stack ([0011](0011-infrastructure-as-code-cdk-per-app.md)).
 - Access is through **IAM Identity Center (SSO)** profiles. There are no long-lived access keys.
 - Code is hosted on **GitHub** in the **`shop`** repository; CI deploys through GitHub OIDC ([0011](0011-infrastructure-as-code-cdk-per-app.md)).

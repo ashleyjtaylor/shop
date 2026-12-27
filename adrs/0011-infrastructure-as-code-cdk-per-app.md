@@ -51,10 +51,23 @@ We will use **AWS CDK in TypeScript**.
 - `web`: S3 bucket + CloudFront distribution only, in `shop-{env}-web-data` because they are never torn down. It has no compute stack.
 - `payments`: its data stack also holds the Stripe secret key and webhook signing secret in Secrets Manager. Their values are set by hand, never in code.
 
+### The `local` environment
+
+Apps running on a developer's machine use a small set of real AWS resources ([0015](0015-tooling-and-bootstrap.md)). They come from the same CDK code as `dev`, with `{env}` set to `local`, but only these are created:
+
+| Stack | Resources |
+|---|---|
+| `shop-local-data` | EventBridge bus, and its `/shop/local/bus/arn` parameter |
+| `shop-local-<app>-data` | The app's queues, DLQs and EventBridge rules, and its DynamoDB table if it has one |
+
+- Postgres runs in Docker, so there is no VPC or RDS. There are no compute stacks, image repositories, bus archive, audit trail or alarms.
+- `pnpm deploy:local` deploys them with the developer's own AWS login. The pipeline never does.
+- They hold only test data, so they use `RemovalPolicy.DESTROY` and are safe to delete.
+
 ### Rules
 
 - **Stack names are `shop-{env}-<name>`** ([0012](0012-single-aws-account-and-cost.md)). The ADRs shorten them to `network`, `data`, `compute`, `<app>-data` and `<app>-compute` in prose. `shop-account` is the only stack without `{env}`, because AWS allows one GitHub OIDC provider per account.
-- **Only `compute` stacks are safe to destroy.** Every other stack is long-lived.
+- **Only `compute` and `shop-local-*` stacks are safe to destroy.** Every other stack is long-lived.
 - **Shared values go through SSM parameters** published by `infra` (e.g. `/shop/{env}/bus/arn`). We do **not** use CloudFormation exports: `Fn::ImportValue` locks the exporting stack and causes deploy deadlocks.
 - **Apps never reference each other's stacks.** The only cross-app lookup is `web` reading the ALB parameter, which `infra` publishes.
 - **Shared building blocks** live in `packages/cdk-constructs`, so each app's infra stays small and consistent.

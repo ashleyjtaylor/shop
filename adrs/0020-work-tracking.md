@@ -56,7 +56,7 @@ Branches are named `feature/SHOP-<issue>` or `fix/SHOP-<issue>`: `fix` for bugs,
 
 | # | Epic | Depends on | Exit criteria |
 |---|---|---|---|
-| E0 | Repo & tooling | — | Workspace, Biome, tsconfig presets, `check:env`/`bootstrap`/`dev`, Compose + `local-bus`, CI on PRs |
+| E0 | Repo & tooling | — | Workspace, Biome, tsconfig presets, `check:env`/`bootstrap`/`dev`, Postgres in Compose, CI on PRs |
 | E1 | AWS platform | E0 | SSO, CDK bootstrap, `shop-account`, `network`, `data` and `compute` stacks deployed, OIDC roles, budget alarm, sleep/wake |
 | E2 | Walking skeleton | E1 | Minimal `orders` + `inventory`: one command and one event via the outbox, deployed by the pipeline, one trace in Grafana |
 | E3 | API | E2 | `api` behind CloudFront `/api/*`, OpenAPI, `api-client`, Service Connect calls to services |
